@@ -10,183 +10,303 @@
 body{background:#0b0f14;color:#fff;overflow:hidden}
 #map{width:100vw;height:100vh;background:#0b1118}
 .glass{background:rgba(16,20,27,.88);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 40px rgba(0,0,0,.55)}
-.info{position:absolute;top:20px;right:20px;width:350px;border-radius:16px;padding:22px;z-index:1000;border-top:4px solid var(--c,#00b4d8);transition:border-color .5s}
-.info .year{font-size:34px;font-weight:800;color:var(--c);transition:color .5s}
+.hidden{opacity:0!important;pointer-events:none!important;transform:translateY(14px)!important}
+.info{position:absolute;top:20px;right:76px;width:350px;border-radius:16px;padding:22px;z-index:1000;border-top:4px solid var(--c,#00b4d8);transition:.4s}
+.info .year{font-size:34px;font-weight:800;color:var(--c)}
 .info .title{font-size:18px;font-weight:600;margin:4px 0 10px;color:#ffd166}
 .info .desc{font-size:14px;line-height:1.55;color:#d1d5db}
-.info .fade{animation:fade .6s ease}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chip{font-size:12px;padding:5px 10px;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#e5e7eb}
+.chip b{color:var(--c)}
+.fade{animation:fade .6s ease}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.head{position:absolute;top:20px;left:60px;z-index:1000;padding:12px 18px;border-radius:12px;font-weight:700;letter-spacing:.3px}
+.tools{position:absolute;top:20px;right:20px;z-index:1001;display:flex;flex-direction:column;gap:8px}
+.tool{width:44px;height:44px;border-radius:12px;font-size:18px;cursor:pointer;color:#fff;display:grid;place-items:center;transition:.2s}
+.tool:hover{border-color:var(--c)}
+.tool.off{opacity:.45}
+.tool[title]:hover::after{content:attr(title);position:absolute;right:52px;white-space:nowrap;font-size:12px;background:#000c;padding:4px 8px;border-radius:6px}
+.head{position:absolute;top:20px;left:60px;z-index:1000;padding:12px 18px;border-radius:12px;font-weight:700}
 .head small{display:block;font-weight:400;color:#9ca3af;font-size:12px}
-.timeline{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);width:90%;max-width:880px;border-radius:18px;padding:16px 24px;z-index:1000;display:flex;align-items:center;gap:16px}
-.btn{background:var(--c,#00b4d8);color:#000;border:none;border-radius:10px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;min-width:104px;transition:filter .2s}
+.timeline{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);width:90%;max-width:880px;border-radius:18px;padding:16px 24px;z-index:1000;transition:.4s}
+.row{display:flex;align-items:center;gap:14px}
+.btn{background:var(--c,#00b4d8);color:#000;border:none;border-radius:10px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;min-width:104px}
 .btn:hover{filter:brightness(1.15)}
 .arrow{min-width:40px;background:rgba(255,255,255,.1);color:#fff}
-.track{flex:1;position:relative;padding-top:6px}
+.track{flex:1}
 input[type=range]{width:100%;cursor:pointer;accent-color:var(--c,#00b4d8)}
 .ticks{display:flex;justify-content:space-between;margin-top:4px}
-.tick{font-size:12px;color:#9ca3af;cursor:pointer;padding:2px 4px;border-radius:6px;transition:.2s}
-.tick:hover{color:#fff}
-.tick.active{color:#000;background:var(--c);font-weight:700}
-.badge{position:absolute;bottom:120px;left:20px;z-index:1000;padding:8px 12px;border-radius:10px;font-size:12px;color:#9ca3af;display:none}
-.city-label{background:rgba(16,20,27,.85);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:6px;font-size:12px;padding:2px 7px;box-shadow:none}
-.leaflet-tooltip.city-label:before{display:none}
+.tick{font-size:12px;color:#9ca3af;cursor:pointer;padding:2px 5px;border-radius:6px}
+.tick:hover{color:#fff}.tick.active{color:#000;background:var(--c);font-weight:700}
+.bar{height:3px;background:rgba(255,255,255,.1);border-radius:3px;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--c);transition:width .6s}
+.quizbar{position:absolute;top:20px;left:50%;transform:translateX(-50%);z-index:1001;display:none;gap:8px}
+.quizbar .btn{box-shadow:0 8px 30px rgba(0,0,0,.5)}
+@media(max-width:700px){.quizbar{top:auto;bottom:150px;left:12px;transform:none}}
+.badge{position:absolute;bottom:130px;left:20px;z-index:1000;padding:8px 12px;border-radius:10px;font-size:12px;color:#9ca3af;display:none}
+.legend{position:absolute;bottom:130px;right:20px;z-index:1000;padding:10px 14px;border-radius:12px;font-size:12px;color:#cbd5e1;transition:.4s;line-height:1.8}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:8px;vertical-align:middle}
+.glow{stroke-dasharray:10 6;animation:dash 1.4s linear infinite;filter:drop-shadow(0 0 6px currentColor)}
+@keyframes dash{to{stroke-dashoffset:-32}}
+.nb-label{background:rgba(16,20,27,.8);border:1px solid rgba(255,255,255,.15);color:#cbd5e1;font-size:11px;border-radius:6px;box-shadow:none}
+.leaflet-tooltip.nb-label:before{display:none}
 .leaflet-control-layers{background:rgba(16,20,27,.9)!important;color:#fff;border:1px solid rgba(255,255,255,.15)!important;border-radius:10px!important}
-@media(max-width:700px){.info{width:auto;left:12px;right:12px;top:70px;padding:14px}.info .year{font-size:24px}.head{left:12px;top:12px}.timeline{padding:12px;gap:8px}.btn{min-width:auto;padding:8px 12px}}
+@media(max-width:700px){.info{width:auto;left:12px;right:68px;top:64px;padding:14px}.info .year{font-size:24px}.head{left:12px;top:12px}.tools{right:12px;top:12px}.legend{display:none}.timeline{padding:12px}.btn{min-width:auto;padding:8px 12px}}
 </style>
 </head>
 <body>
 <div id="map"></div>
-<div class="glass head">Казахстан: эволюция границ<small>1465 — 1991</small></div>
+
+<div class="glass head">Казахстан: эволюция границ<small id="sub">1465 — 1991</small></div>
+
+<div class="tools">
+  <button class="glass tool" id="tInfo" title="Описание периода">ℹ️</button>
+  <button class="glass tool" id="tNb" title="Соседние государства">🌐</button>
+  <button class="glass tool" id="tTl" title="Панель времени">⏱</button>
+  <button class="glass tool" id="tFit" title="К границам эпохи">🎯</button>
+  <button class="glass tool" id="tFs" title="Во весь экран">⛶</button>
+  <button class="glass tool off" id="tQuiz" title="Режим «Угадай эпоху»">🎭</button>
+</div>
+
 <div class="glass info" id="info">
   <div class="year" id="year"></div>
   <div class="title" id="title"></div>
   <div class="desc" id="desc"></div>
+  <div class="chips" id="chips"></div>
+</div>
+
+<div class="glass legend" id="legend"></div>
+<div class="quizbar" id="quizbar">
+  <button class="btn" id="reveal">👁 Показать ответ</button>
+  <button class="btn arrow" id="rnd" title="Случайная эпоха">🎲</button>
 </div>
 <div class="glass badge" id="badge"></div>
-<div class="glass timeline">
-  <button class="btn arrow" id="prev">◀</button>
-  <button class="btn" id="play">▶ Старт</button>
-  <button class="btn arrow" id="next">▶</button>
-  <div class="track">
-    <input type="range" id="slider" min="0" max="6" value="0" step="1">
-    <div class="ticks" id="ticks"></div>
+
+<div class="glass timeline" id="tl">
+  <div class="row">
+    <button class="btn arrow" id="prev">◀</button>
+    <button class="btn" id="play">▶ Старт</button>
+    <button class="btn arrow" id="next">▶</button>
+    <div class="track">
+      <input type="range" id="slider" min="0" max="6" value="0" step="1">
+      <div class="ticks" id="ticks"></div>
+    </div>
   </div>
+  <div class="bar"><i id="bar"></i></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
-/* ---------- 1. КАРТА + НАДЁЖНЫЕ ПОДЛОЖКИ (автопереключение при ошибке) ---------- */
-const map = L.map('map',{zoomControl:true,minZoom:3,maxZoom:10,zoomSnap:.25}).setView([47.5,67],5);
-
+/* ---------- КАРТА ---------- */
+const map = L.map('map',{minZoom:3,maxZoom:10,zoomSnap:.25}).setView([47.5,67],5);
+const badge = document.getElementById('badge');
 const providers = [
-  {name:'Тёмная',  url:'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', opt:{subdomains:'abcd',attribution:'&copy; OpenStreetMap &copy; CARTO'}},
-  {name:'Рельеф',  url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', opt:{attribution:'Tiles &copy; Esri'}},
-  {name:'Спутник', url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', opt:{attribution:'Tiles &copy; Esri'}},
-  {name:'OSM',     url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png', opt:{attribution:'&copy; OpenStreetMap'}}
+  {name:'Тёмная', url:'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', opt:{subdomains:'abcd',attribution:'&copy; OpenStreetMap &copy; CARTO'}},
+  {name:'Рельеф', url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', opt:{attribution:'Tiles &copy; Esri'}},
+  {name:'Спутник',url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', opt:{attribution:'Tiles &copy; Esri'}},
+  {name:'OSM',    url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png', opt:{attribution:'&copy; OpenStreetMap'}}
 ];
 const layers = {};
-const badge = document.getElementById('badge');
 providers.forEach((p,i)=>{
-  const errors = {n:0};
-  const l = L.tileLayer(p.url,{maxZoom:10,...p.opt});
+  let errs=0;
+  const l=L.tileLayer(p.url,{maxZoom:10,...p.opt});
   l.on('tileerror',()=>{
-    // если подложка не грузится — пробуем следующую
-    if(++errors.n===6 && map.hasLayer(l)){
-      const next = providers[i+1];
-      if(next){
-        map.removeLayer(l); layers[next.name].addTo(map);
-        badge.style.display='block';
-        badge.textContent=`Подложка «${p.name}» недоступна → «${next.name}»`;
-        setTimeout(()=>badge.style.display='none',5000);
-      }
+    const next=providers[i+1];
+    if(++errs===6 && next && map.hasLayer(l)){
+      map.removeLayer(l); layers[next.name].addTo(map);
+      badge.style.display='block'; badge.textContent=`Подложка «${p.name}» недоступна → «${next.name}»`;
+      setTimeout(()=>badge.style.display='none',5000);
     }
   });
   layers[p.name]=l;
 });
 layers['Тёмная'].addTo(map);
-
-/* Запасная векторная карта стран: лежит ПОД плитками, видна только если плитки не загрузились */
-map.createPane('countries'); map.getPane('countries').style.zIndex = 150;
-fetch('https://cdn.jsdelivr.net/gh/johan/world.geo.json@master/countries.geo.json')
-  .then(r=>r.json())
-  .then(geo=>{
-    L.geoJSON(geo,{
-      pane:'countries',
-      style:{color:'#4b5563',weight:1,fillColor:'#1f2937',fillOpacity:1},
-      onEachFeature:(f,l)=>l.bindTooltip(f.properties.name,{sticky:true,className:'city-label'})
-    }).addTo(map);
-    // карту стран рисуем и поверх плиток, но прозрачную, чтобы работали подсказки и тонкие границы
-  })
-  .catch(()=>{
-    badge.style.display='block';
-    badge.textContent='Не удалось загрузить карту стран — проверь интернет / VPN';
-  });
 L.control.layers(layers,null,{position:'topleft'}).addTo(map);
 
-/* ---------- 2. ДАННЫЕ ---------- */
-const MODERN = [[50.9,46.5],[51.6,50.0],[51.5,53.5],[51.9,56.0],[50.8,58.8],[51.6,61.5],[53.0,61.0],[54.0,65.0],[55.3,69.0],[54.2,73.5],[53.0,76.5],[51.4,80.0],[50.7,83.5],[49.5,87.3],[47.9,85.5],[47.0,83.0],[45.2,82.5],[44.2,80.3],[42.2,80.2],[42.9,78.0],[42.7,75.5],[42.7,73.0],[42.7,71.0],[42.2,69.5],[41.2,69.0],[40.8,68.0],[41.2,66.5],[43.0,66.0],[44.5,66.2],[45.4,63.5],[44.8,61.0],[44.5,58.5],[42.5,58.0],[42.0,56.0],[41.4,54.5],[42.0,52.7],[43.5,51.2],[44.8,50.5],[46.5,49.0],[47.1,49.0],[46.8,47.5]];
+map.createPane('countries'); map.getPane('countries').style.zIndex=150;
+fetch('https://cdn.jsdelivr.net/gh/johan/world.geo.json@master/countries.geo.json')
+  .then(r=>r.json()).then(geo=>L.geoJSON(geo,{pane:'countries',style:{color:'#4b5563',weight:1,fillColor:'#1f2937',fillOpacity:1}}).addTo(map))
+  .catch(()=>{});
 
-const historyData = [
+/* ---------- ДАННЫЕ ---------- */
+const MODERN=[[50.9,46.5],[51.6,50.0],[51.5,53.5],[51.9,56.0],[50.8,58.8],[51.6,61.5],[53.0,61.0],[54.0,65.0],[55.3,69.0],[54.2,73.5],[53.0,76.5],[51.4,80.0],[50.7,83.5],[49.5,87.3],[47.9,85.5],[47.0,83.0],[45.2,82.5],[44.2,80.3],[42.2,80.2],[42.9,78.0],[42.7,75.5],[42.7,73.0],[42.7,71.0],[42.2,69.5],[41.2,69.0],[40.8,68.0],[41.2,66.5],[43.0,66.0],[44.5,66.2],[45.4,63.5],[44.8,61.0],[44.5,58.5],[42.5,58.0],[42.0,56.0],[41.4,54.5],[42.0,52.7],[43.5,51.2],[44.8,50.5],[46.5,49.0],[47.1,49.0],[46.8,47.5]];
+
+// схематичные соседи (примерные очертания)
+const DZH={name:'Джунгарское ханство',color:'#c084fc',coords:[[49.5,80],[48.5,90],[43.5,91],[41.5,83],[42.8,79.5],[45,79]]};
+const BUKH={name:'Бухарское ханство',color:'#fbbf24',coords:[[40.8,62],[41,66.5],[39.5,68],[37.8,67],[38.5,63.5]]};
+const KHIVA={name:'Хивинское ханство',color:'#34d399',coords:[[42.8,57.5],[43,61.5],[41,62.5],[40.8,58.5]]};
+const KOKAND={name:'Кокандское ханство',color:'#f472b6',coords:[[42.8,69.5],[42.8,74],[40.2,74.5],[39.8,70.5],[40.8,69.2]]};
+const RUS={name:'Российская империя',color:'#94a3b8',coords:[[56.5,47],[57,66],[56.5,80],[54.5,86],[54,77],[55.5,69],[54,65],[53,61],[51.9,56],[51.6,50],[52,46]]};
+const MUG={name:'Могулистан / Мавераннахр',color:'#fbbf24',coords:[[44,77.5],[46,80],[44.5,85],[41.5,80],[41.5,72.5],[43,73]]};
+
+const historyData=[
  {year:"1465",title:"Образование Казахского ханства",color:"#00b4d8",
-  desc:"Султаны Керей и Жанибек откочевали в Могулистан (Западное Семиречье, Козыбасы). Территория охватывает долины рек Чу и Талас.",
-  coords:[[45.5,71.0],[46.2,74.5],[45.2,77.0],[43.5,77.0],[42.6,74.5],[42.5,71.5],[43.5,69.8],[44.8,69.5]],
-  cities:[["Козыбасы",44.0,72.0]]},
+  desc:"Султаны Керей и Жанибек откочевали в Могулистан (Западное Семиречье). Территория охватывает долины рек Чу и Талас.",
+  chips:[["Правители","Керей и Жанибек"],["Центр","Семиречье"]],
+  coords:[[45.5,71.0],[46.2,74.5],[45.2,77.0],[43.5,77.0],[42.6,74.5],[42.5,71.5],[43.5,69.8],[44.8,69.5]],neighbors:[MUG]},
  {year:"1511–1521",title:"Расцвет при Касым-хане",color:"#0096c7",
-  desc:"Ханство расширилось: на западе до бассейна реки Жайык (Урал), на севере до Улытау, на юге до городов Присырдарьи. Численность казахов — около миллиона.",
-  coords:[[51.0,51.0],[52.2,57.0],[52.0,63.5],[51.2,71.0],[50.0,76.0],[47.0,80.0],[44.5,80.0],[43.0,77.5],[42.2,70.0],[43.0,66.0],[45.5,61.0],[47.5,56.0],[48.5,52.0]],
-  cities:[["Сыгнак",44.0,66.5],["Туркестан",43.3,68.3]]},
+  desc:"Ханство расширилось: на западе до бассейна Жайыка (Урала), на севере до Улытау, на юге до городов Присырдарьи.",
+  chips:[["Хан","Касым"],["Население","≈ 1 млн"]],
+  coords:[[51.0,51.0],[52.2,57.0],[52.0,63.5],[51.2,71.0],[50.0,76.0],[47.0,80.0],[44.5,80.0],[43.0,77.5],[42.2,70.0],[43.0,66.0],[45.5,61.0],[47.5,56.0],[48.5,52.0]],neighbors:[BUKH,KHIVA]},
  {year:"1680–1715",title:"Правление Тауке-хана",color:"#48cae4",
   desc:"Период стабильности и свод законов «Жеты Жаргы». Столица — Туркестан. Нарастает давление Джунгарского ханства.",
-  coords:[[50.8,51.5],[52.5,60.0],[53.0,68.0],[51.5,76.5],[48.0,82.0],[44.5,80.5],[43.0,77.8],[41.5,69.5],[42.0,65.0],[44.0,60.0],[46.0,55.0],[48.0,51.0]],
-  cities:[["Туркестан",43.3,68.3],["Сауран",43.4,68.5]]},
+  chips:[["Хан","Тауке"],["Столица","Туркестан"],["Закон","Жеты Жаргы"]],
+  coords:[[50.8,51.5],[52.5,60.0],[53.0,68.0],[51.5,76.5],[48.0,82.0],[44.5,80.5],[43.0,77.8],[41.5,69.5],[42.0,65.0],[44.0,60.0],[46.0,55.0],[48.0,51.0]],neighbors:[DZH,BUKH,KHIVA]},
  {year:"1723–1727",title:"«Ақтабан шұбырынды» — Великое бедствие",color:"#e63946",
-  desc:"Масштабное вторжение джунгар. Казахские роды теряют Семиречье и Присырдарью и отступают на запад и юг, к границам Средней Азии.",
-  coords:[[50.5,51.0],[52.0,59.0],[51.5,66.0],[49.5,70.0],[46.5,66.0],[44.0,62.0],[43.0,57.0],[45.0,53.0],[48.0,50.5]],
-  cities:[["Самарканд",39.65,66.96]]},
+  desc:"Масштабное вторжение джунгар. Казахские роды теряют Семиречье и Присырдарью и отступают на запад и юг.",
+  chips:[["Угроза","Джунгарское ханство"],["Итог","потеря Семиречья"]],
+  coords:[[50.5,51.0],[52.0,59.0],[51.5,66.0],[49.5,70.0],[46.5,66.0],[44.0,62.0],[43.0,57.0],[45.0,53.0],[48.0,50.5]],neighbors:[DZH,BUKH,KHIVA]},
  {year:"1867–1868",title:"Реформы Российской империи",color:"#f4a261",
-  desc:"Ликвидация ханской власти; территория делится на Оренбургское и Западно-Сибирское генерал-губернаторства, учреждается Туркестанское.",
-  coords:[[51.5,48.0],[54.0,58.0],[54.5,67.0],[53.5,76.0],[51.0,82.0],[49.0,86.0],[44.5,80.5],[43.0,78.0],[42.0,70.0],[42.5,64.0],[44.5,58.0],[44.0,52.0],[47.0,49.0]],
-  cities:[["Верный",43.25,76.9],["Оренбург",51.77,55.1],["Омск",54.99,73.37]]},
+  desc:"Ликвидация ханской власти; территория делится на генерал-губернаторства, учреждается Туркестанское.",
+  chips:[["Власть","Российская империя"],["Реформа","«Временные положения»"]],
+  coords:[[51.5,48.0],[54.0,58.0],[54.5,67.0],[53.5,76.0],[51.0,82.0],[49.0,86.0],[44.5,80.5],[43.0,78.0],[42.0,70.0],[42.5,64.0],[44.5,58.0],[44.0,52.0],[47.0,49.0]],neighbors:[RUS,BUKH,KHIVA]},
  {year:"1936",title:"Образование Казахской ССР",color:"#e76f51",
-  desc:"5 декабря 1936 года Казакская АССР преобразована в союзную республику в составе СССР. Столица — Алма-Ата.",
-  coords:MODERN, cities:[["Алма-Ата",43.24,76.89],["Караганда",49.8,73.1]]},
+  desc:"5 декабря 1936 года Казакская АССР преобразована в союзную республику в составе СССР.",
+  chips:[["Статус","союзная республика"],["Столица","Алма-Ата"],["Площадь","≈ 2,7 млн км²"]],coords:MODERN,neighbors:[]},
  {year:"1991",title:"Независимость Республики Казахстан",color:"#2a9d8f",
-  desc:"16 декабря 1991 года принят Конституционный закон «О государственной независимости Республики Казахстан». На карте мира появилось суверенное государство.",
-  coords:MODERN, cities:[["Алма-Ата",43.24,76.89],["Астана",51.17,71.43]]}
+  desc:"16 декабря 1991 года принят Конституционный закон «О государственной независимости Республики Казахстан».",
+  chips:[["Президент","Н. Назарбаев"],["Площадь","≈ 2,7 млн км²"],["Статус","9-е место в мире"]],coords:MODERN,neighbors:[]}
 ];
 
-/* ---------- 3. ОТРИСОВКА ---------- */
-const $ = id => document.getElementById(id);
-const slider=$('slider'), playBtn=$('play'), ticksEl=$('ticks');
-let poly=null, cityLayer=L.layerGroup().addTo(map), timer=null, idx=0;
-slider.max = historyData.length-1;
+/* ---------- ЛОГИКА ---------- */
+const $=id=>document.getElementById(id);
+const slider=$('slider'),playBtn=$('play'),ticksEl=$('ticks');
+let poly=null,nbLayer=L.layerGroup().addTo(map),timer=null,idx=0,showNb=true,quiz=false,revealed=false,curShape=null,curColor=null,anim=0;
+slider.max=historyData.length-1;
 
 historyData.forEach((d,i)=>{
-  const s=document.createElement('span');
-  s.className='tick'; s.textContent=d.year.split('–')[0];
-  s.onclick=()=>{stop();go(i)};
-  ticksEl.appendChild(s);
+  const s=document.createElement('span');s.className='tick';s.textContent=i+1;
+  s.onclick=()=>{stop();go(i)};ticksEl.appendChild(s);
 });
 
+/* ---------- ПЛАВНОЕ РАСШИРЕНИЕ ГРАНИЦ ---------- */
+const N=160;
+function resample(c,n){                       // равномерно по периметру -> n точек
+  const pts=[...c,c[0]],d=[0];
+  for(let i=1;i<pts.length;i++)d.push(d[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  const total=d[d.length-1],out=[];let j=0;
+  for(let k=0;k<n;k++){
+    const t=total*k/n;while(d[j+1]<t)j++;
+    const f=(t-d[j])/((d[j+1]-d[j])||1);
+    out.push([pts[j][0]+(pts[j+1][0]-pts[j][0])*f,pts[j][1]+(pts[j+1][1]-pts[j][1])*f]);
+  }
+  return out;
+}
+const area=c=>c.reduce((s,p,i)=>{const q=c[(i+1)%c.length];return s+p[1]*q[0]-q[1]*p[0]},0);
+function align(a,b){                          // та же ориентация + лучший сдвиг старта
+  if(Math.sign(area(a))!==Math.sign(area(b)))b=b.slice().reverse();
+  let best=0,bd=Infinity;
+  for(let sft=0;sft<N;sft++){
+    let sum=0;
+    for(let k=0;k<N;k++){const p=a[k],q=b[(k+sft)%N];sum+=(p[0]-q[0])**2+(p[1]-q[1])**2}
+    if(sum<bd){bd=sum;best=sft}
+  }
+  return b.map((_,k)=>b[(k+best)%N]);
+}
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function morphTo(d,done){
+  const target=resample(d.coords,N);
+  cancelAnimationFrame(anim);
+  if(!poly){
+    curShape=target;curColor=d.color;
+    poly=L.polygon(target,{color:d.color,weight:3,fillColor:d.color,fillOpacity:.3,className:'glow'}).addTo(map);
+    return;
+  }
+  const from=curShape,to=align(from,target),c0=hex(curColor),c1=hex(d.color),t0=performance.now(),dur=1800;
+  (function step(now){
+    const k=Math.min(1,(now-t0)/dur),e=ease(k);
+    const shape=from.map((p,j)=>[p[0]+(to[j][0]-p[0])*e,p[1]+(to[j][1]-p[1])*e]);
+    const col='#'+c0.map((v,j)=>Math.round(v+(c1[j]-v)*e).toString(16).padStart(2,'0')).join('');
+    poly.setLatLngs(shape);
+    poly.setStyle({color:col,fillColor:col,fillOpacity:.3+.15*Math.sin(Math.PI*k)});  // лёгкая «вспышка» при росте
+    curShape=shape;curColor=col;
+    if(k<1)anim=requestAnimationFrame(step);else{curShape=to;curColor=d.color;done&&done()}
+  })(t0);
+}
+
+/* Камера и граница работают по очереди, чтобы граница не «прыгала» во время зума:
+   1) камера отъезжает так, чтобы видно и старую, и новую границу
+   2) граница плавно превращается
+   3) камера мягко наезжает на новую территорию */
+let seq=0;
+function transition(d){
+  const my=++seq;
+  cancelAnimationFrame(anim);map.stop();
+  if(!poly){morphTo(d);fit();return}
+  const union=L.latLngBounds(d.coords).extend(L.latLngBounds(curShape));
+  map.flyToBounds(union,{padding:[90,90],duration:.8,maxZoom:6});
+  setTimeout(()=>{
+    if(my!==seq)return;
+    morphTo(d,()=>{if(my===seq)fit()});
+  },850);
+}
+
 function go(i){
-  idx=i; slider.value=i;
+  idx=i;slider.value=i;
   const d=historyData[i];
   document.documentElement.style.setProperty('--c',d.color);
 
-  if(poly) map.removeLayer(poly);
-  poly=L.polygon(d.coords,{color:d.color,weight:3,fillColor:d.color,fillOpacity:.32,className:'fade'}).addTo(map);
-  map.flyToBounds(poly.getBounds(),{padding:[90,90],duration:1.2,maxZoom:6});
+  transition(d);
 
-  cityLayer.clearLayers();
-  d.cities.forEach(([n,la,lo])=>{
-    L.circleMarker([la,lo],{radius:5,color:'#fff',weight:2,fillColor:d.color,fillOpacity:1})
-     .bindTooltip(n,{permanent:true,direction:'right',className:'city-label',offset:[8,0]}).addTo(cityLayer);
-  });
+  nbLayer.clearLayers();
+  d.neighbors.forEach(n=>L.polygon(n.coords,{color:n.color,weight:1.5,dashArray:'4 4',fillColor:n.color,fillOpacity:.12})
+    .bindTooltip(n.name,{sticky:true,className:'nb-label'}).addTo(nbLayer));
+  $('legend').innerHTML=`<div><i style="background:${d.color}"></i>Казахское государство</div>`+
+    d.neighbors.map(n=>`<div><i style="background:${n.color}"></i>${n.name}</div>`).join('')+
+    (d.neighbors.length?`<div style="color:#6b7280">границы соседей схематичны</div>`:'');
 
-  $('info').querySelectorAll('div').forEach(e=>{e.classList.remove('fade');void e.offsetWidth;e.classList.add('fade')});
-  $('year').textContent=d.year; $('title').textContent=d.title; $('desc').textContent=d.desc;
+  const info=$('info');
+  info.querySelectorAll('.year,.title,.desc,.chips').forEach(e=>{e.classList.remove('fade');void e.offsetWidth;e.classList.add('fade')});
+  $('year').textContent=d.year;$('title').textContent=d.title;$('desc').textContent=d.desc;
+  $('chips').innerHTML=d.chips.map(c=>`<span class="chip">${c[0]}: <b>${c[1]}</b></span>`).join('');
   [...ticksEl.children].forEach((t,k)=>t.classList.toggle('active',k===i));
+  $('bar').style.width=((i+1)/historyData.length*100)+'%';
+  revealed=false;applyQuiz();
 }
+const fit=()=>map.flyToBounds(L.latLngBounds(historyData[idx].coords),{padding:[90,90],duration:1.6,maxZoom:6});
 function stop(){clearInterval(timer);timer=null;playBtn.textContent='▶ Старт'}
 function play(){
   playBtn.textContent='⏸ Пауза';
-  if(idx>=historyData.length-1) go(0);
-  timer=setInterval(()=>{
-    if(idx<historyData.length-1) go(idx+1); else stop();
-  },3500);
+  if(idx>=historyData.length-1)go(0);
+  timer=setInterval(()=>idx<historyData.length-1?go(idx+1):stop(),5500);
 }
 
 slider.oninput=e=>{stop();go(+e.target.value)};
 playBtn.onclick=()=>timer?stop():play();
 $('prev').onclick=()=>{stop();go(Math.max(0,idx-1))};
 $('next').onclick=()=>{stop();go(Math.min(historyData.length-1,idx+1))};
+
+/* кнопки-переключатели */
+function toggle(btn,...els){btn.onclick=()=>{const off=btn.classList.toggle('off');els.forEach(e=>e.classList.toggle('hidden',off))}}
+$('tInfo').onclick=function(){this.classList.toggle('off');applyQuiz()};
+toggle($('tTl'),$('tl'));
+$('tNb').onclick=function(){showNb=!showNb;this.classList.toggle('off',!showNb);applyQuiz()};
+
+/* ---------- РЕЖИМ «УГАДАЙ ЭПОХУ» ---------- */
+function applyQuiz(){
+  const hide=quiz&&!revealed;               // скрываем всё, что выдаёт эпоху
+  $('info').classList.toggle('hidden',hide||$('tInfo').classList.contains('off'));
+  $('legend').classList.toggle('hidden',hide||!showNb);
+  if(hide||!showNb){map.removeLayer(nbLayer)}else{nbLayer.addTo(map)}
+  $('sub').textContent=hide?'Угадай эпоху по границе':'1465 — 1991';
+  $('bar').parentElement.style.visibility=hide?'hidden':'visible';
+  $('quizbar').style.display=quiz?'flex':'none';
+  $('reveal').textContent=revealed?'🙈 Скрыть ответ':'👁 Показать ответ';
+  $('tQuiz').classList.toggle('off',!quiz);
+}
+$('tQuiz').onclick=()=>{quiz=!quiz;revealed=false;applyQuiz()};
+$('reveal').onclick=()=>{revealed=!revealed;applyQuiz()};
+$('rnd').onclick=()=>{stop();let n;do{n=Math.floor(Math.random()*historyData.length)}while(n===idx&&historyData.length>1);go(n)};
+$('tFit').onclick=fit;
+$('tFs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+
 document.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight')$('next').click();
   if(e.key==='ArrowLeft')$('prev').click();
   if(e.key===' '){e.preventDefault();playBtn.click()}
+  if(e.key==='i'||e.key==='I')$('tInfo').click();
+  if(e.key==='q'||e.key==='Q')$('tQuiz').click();
 });
-
 go(0);
 </script>
 </body>
