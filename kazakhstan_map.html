@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Историческая карта Казахстана (1465–1991)</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:#0b0f14;color:#fff;overflow:hidden}
+#map{width:100vw;height:100vh;background:#0b1118}
+.glass{background:rgba(16,20,27,.88);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 40px rgba(0,0,0,.55)}
+.info{position:absolute;top:20px;right:20px;width:350px;border-radius:16px;padding:22px;z-index:1000;border-top:4px solid var(--c,#00b4d8);transition:border-color .5s}
+.info .year{font-size:34px;font-weight:800;color:var(--c);transition:color .5s}
+.info .title{font-size:18px;font-weight:600;margin:4px 0 10px;color:#ffd166}
+.info .desc{font-size:14px;line-height:1.55;color:#d1d5db}
+.info .fade{animation:fade .6s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.head{position:absolute;top:20px;left:60px;z-index:1000;padding:12px 18px;border-radius:12px;font-weight:700;letter-spacing:.3px}
+.head small{display:block;font-weight:400;color:#9ca3af;font-size:12px}
+.timeline{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);width:90%;max-width:880px;border-radius:18px;padding:16px 24px;z-index:1000;display:flex;align-items:center;gap:16px}
+.btn{background:var(--c,#00b4d8);color:#000;border:none;border-radius:10px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;min-width:104px;transition:filter .2s}
+.btn:hover{filter:brightness(1.15)}
+.arrow{min-width:40px;background:rgba(255,255,255,.1);color:#fff}
+.track{flex:1;position:relative;padding-top:6px}
+input[type=range]{width:100%;cursor:pointer;accent-color:var(--c,#00b4d8)}
+.ticks{display:flex;justify-content:space-between;margin-top:4px}
+.tick{font-size:12px;color:#9ca3af;cursor:pointer;padding:2px 4px;border-radius:6px;transition:.2s}
+.tick:hover{color:#fff}
+.tick.active{color:#000;background:var(--c);font-weight:700}
+.badge{position:absolute;bottom:120px;left:20px;z-index:1000;padding:8px 12px;border-radius:10px;font-size:12px;color:#9ca3af;display:none}
+.city-label{background:rgba(16,20,27,.85);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:6px;font-size:12px;padding:2px 7px;box-shadow:none}
+.leaflet-tooltip.city-label:before{display:none}
+.leaflet-control-layers{background:rgba(16,20,27,.9)!important;color:#fff;border:1px solid rgba(255,255,255,.15)!important;border-radius:10px!important}
+@media(max-width:700px){.info{width:auto;left:12px;right:12px;top:70px;padding:14px}.info .year{font-size:24px}.head{left:12px;top:12px}.timeline{padding:12px;gap:8px}.btn{min-width:auto;padding:8px 12px}}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="glass head">Казахстан: эволюция границ<small>1465 — 1991</small></div>
+<div class="glass info" id="info">
+  <div class="year" id="year"></div>
+  <div class="title" id="title"></div>
+  <div class="desc" id="desc"></div>
+</div>
+<div class="glass badge" id="badge"></div>
+<div class="glass timeline">
+  <button class="btn arrow" id="prev">◀</button>
+  <button class="btn" id="play">▶ Старт</button>
+  <button class="btn arrow" id="next">▶</button>
+  <div class="track">
+    <input type="range" id="slider" min="0" max="6" value="0" step="1">
+    <div class="ticks" id="ticks"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+/* ---------- 1. КАРТА + НАДЁЖНЫЕ ПОДЛОЖКИ (автопереключение при ошибке) ---------- */
+const map = L.map('map',{zoomControl:true,minZoom:3,maxZoom:10,zoomSnap:.25}).setView([47.5,67],5);
+
+const providers = [
+  {name:'Тёмная',  url:'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', opt:{subdomains:'abcd',attribution:'&copy; OpenStreetMap &copy; CARTO'}},
+  {name:'Рельеф',  url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', opt:{attribution:'Tiles &copy; Esri'}},
+  {name:'Спутник', url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', opt:{attribution:'Tiles &copy; Esri'}},
+  {name:'OSM',     url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png', opt:{attribution:'&copy; OpenStreetMap'}}
+];
+const layers = {};
+const badge = document.getElementById('badge');
+providers.forEach((p,i)=>{
+  const errors = {n:0};
+  const l = L.tileLayer(p.url,{maxZoom:10,...p.opt});
+  l.on('tileerror',()=>{
+    // если подложка не грузится — пробуем следующую
+    if(++errors.n===6 && map.hasLayer(l)){
+      const next = providers[i+1];
+      if(next){
+        map.removeLayer(l); layers[next.name].addTo(map);
+        badge.style.display='block';
+        badge.textContent=`Подложка «${p.name}» недоступна → «${next.name}»`;
+        setTimeout(()=>badge.style.display='none',5000);
+      }
+    }
+  });
+  layers[p.name]=l;
+});
+layers['Тёмная'].addTo(map);
+
+/* Запасная векторная карта стран: лежит ПОД плитками, видна только если плитки не загрузились */
+map.createPane('countries'); map.getPane('countries').style.zIndex = 150;
+fetch('https://cdn.jsdelivr.net/gh/johan/world.geo.json@master/countries.geo.json')
+  .then(r=>r.json())
+  .then(geo=>{
+    L.geoJSON(geo,{
+      pane:'countries',
+      style:{color:'#4b5563',weight:1,fillColor:'#1f2937',fillOpacity:1},
+      onEachFeature:(f,l)=>l.bindTooltip(f.properties.name,{sticky:true,className:'city-label'})
+    }).addTo(map);
+    // карту стран рисуем и поверх плиток, но прозрачную, чтобы работали подсказки и тонкие границы
+  })
+  .catch(()=>{
+    badge.style.display='block';
+    badge.textContent='Не удалось загрузить карту стран — проверь интернет / VPN';
+  });
+L.control.layers(layers,null,{position:'topleft'}).addTo(map);
+
+/* ---------- 2. ДАННЫЕ ---------- */
+const MODERN = [[50.9,46.5],[51.6,50.0],[51.5,53.5],[51.9,56.0],[50.8,58.8],[51.6,61.5],[53.0,61.0],[54.0,65.0],[55.3,69.0],[54.2,73.5],[53.0,76.5],[51.4,80.0],[50.7,83.5],[49.5,87.3],[47.9,85.5],[47.0,83.0],[45.2,82.5],[44.2,80.3],[42.2,80.2],[42.9,78.0],[42.7,75.5],[42.7,73.0],[42.7,71.0],[42.2,69.5],[41.2,69.0],[40.8,68.0],[41.2,66.5],[43.0,66.0],[44.5,66.2],[45.4,63.5],[44.8,61.0],[44.5,58.5],[42.5,58.0],[42.0,56.0],[41.4,54.5],[42.0,52.7],[43.5,51.2],[44.8,50.5],[46.5,49.0],[47.1,49.0],[46.8,47.5]];
+
+const historyData = [
+ {year:"1465",title:"Образование Казахского ханства",color:"#00b4d8",
+  desc:"Султаны Керей и Жанибек откочевали в Могулистан (Западное Семиречье, Козыбасы). Территория охватывает долины рек Чу и Талас.",
+  coords:[[45.5,71.0],[46.2,74.5],[45.2,77.0],[43.5,77.0],[42.6,74.5],[42.5,71.5],[43.5,69.8],[44.8,69.5]],
+  cities:[["Козыбасы",44.0,72.0]]},
+ {year:"1511–1521",title:"Расцвет при Касым-хане",color:"#0096c7",
+  desc:"Ханство расширилось: на западе до бассейна реки Жайык (Урал), на севере до Улытау, на юге до городов Присырдарьи. Численность казахов — около миллиона.",
+  coords:[[51.0,51.0],[52.2,57.0],[52.0,63.5],[51.2,71.0],[50.0,76.0],[47.0,80.0],[44.5,80.0],[43.0,77.5],[42.2,70.0],[43.0,66.0],[45.5,61.0],[47.5,56.0],[48.5,52.0]],
+  cities:[["Сыгнак",44.0,66.5],["Туркестан",43.3,68.3]]},
+ {year:"1680–1715",title:"Правление Тауке-хана",color:"#48cae4",
+  desc:"Период стабильности и свод законов «Жеты Жаргы». Столица — Туркестан. Нарастает давление Джунгарского ханства.",
+  coords:[[50.8,51.5],[52.5,60.0],[53.0,68.0],[51.5,76.5],[48.0,82.0],[44.5,80.5],[43.0,77.8],[41.5,69.5],[42.0,65.0],[44.0,60.0],[46.0,55.0],[48.0,51.0]],
+  cities:[["Туркестан",43.3,68.3],["Сауран",43.4,68.5]]},
+ {year:"1723–1727",title:"«Ақтабан шұбырынды» — Великое бедствие",color:"#e63946",
+  desc:"Масштабное вторжение джунгар. Казахские роды теряют Семиречье и Присырдарью и отступают на запад и юг, к границам Средней Азии.",
+  coords:[[50.5,51.0],[52.0,59.0],[51.5,66.0],[49.5,70.0],[46.5,66.0],[44.0,62.0],[43.0,57.0],[45.0,53.0],[48.0,50.5]],
+  cities:[["Самарканд",39.65,66.96]]},
+ {year:"1867–1868",title:"Реформы Российской империи",color:"#f4a261",
+  desc:"Ликвидация ханской власти; территория делится на Оренбургское и Западно-Сибирское генерал-губернаторства, учреждается Туркестанское.",
+  coords:[[51.5,48.0],[54.0,58.0],[54.5,67.0],[53.5,76.0],[51.0,82.0],[49.0,86.0],[44.5,80.5],[43.0,78.0],[42.0,70.0],[42.5,64.0],[44.5,58.0],[44.0,52.0],[47.0,49.0]],
+  cities:[["Верный",43.25,76.9],["Оренбург",51.77,55.1],["Омск",54.99,73.37]]},
+ {year:"1936",title:"Образование Казахской ССР",color:"#e76f51",
+  desc:"5 декабря 1936 года Казакская АССР преобразована в союзную республику в составе СССР. Столица — Алма-Ата.",
+  coords:MODERN, cities:[["Алма-Ата",43.24,76.89],["Караганда",49.8,73.1]]},
+ {year:"1991",title:"Независимость Республики Казахстан",color:"#2a9d8f",
+  desc:"16 декабря 1991 года принят Конституционный закон «О государственной независимости Республики Казахстан». На карте мира появилось суверенное государство.",
+  coords:MODERN, cities:[["Алма-Ата",43.24,76.89],["Астана",51.17,71.43]]}
+];
+
+/* ---------- 3. ОТРИСОВКА ---------- */
+const $ = id => document.getElementById(id);
+const slider=$('slider'), playBtn=$('play'), ticksEl=$('ticks');
+let poly=null, cityLayer=L.layerGroup().addTo(map), timer=null, idx=0;
+slider.max = historyData.length-1;
+
+historyData.forEach((d,i)=>{
+  const s=document.createElement('span');
+  s.className='tick'; s.textContent=d.year.split('–')[0];
+  s.onclick=()=>{stop();go(i)};
+  ticksEl.appendChild(s);
+});
+
+function go(i){
+  idx=i; slider.value=i;
+  const d=historyData[i];
+  document.documentElement.style.setProperty('--c',d.color);
+
+  if(poly) map.removeLayer(poly);
+  poly=L.polygon(d.coords,{color:d.color,weight:3,fillColor:d.color,fillOpacity:.32,className:'fade'}).addTo(map);
+  map.flyToBounds(poly.getBounds(),{padding:[90,90],duration:1.2,maxZoom:6});
+
+  cityLayer.clearLayers();
+  d.cities.forEach(([n,la,lo])=>{
+    L.circleMarker([la,lo],{radius:5,color:'#fff',weight:2,fillColor:d.color,fillOpacity:1})
+     .bindTooltip(n,{permanent:true,direction:'right',className:'city-label',offset:[8,0]}).addTo(cityLayer);
+  });
+
+  $('info').querySelectorAll('div').forEach(e=>{e.classList.remove('fade');void e.offsetWidth;e.classList.add('fade')});
+  $('year').textContent=d.year; $('title').textContent=d.title; $('desc').textContent=d.desc;
+  [...ticksEl.children].forEach((t,k)=>t.classList.toggle('active',k===i));
+}
+function stop(){clearInterval(timer);timer=null;playBtn.textContent='▶ Старт'}
+function play(){
+  playBtn.textContent='⏸ Пауза';
+  if(idx>=historyData.length-1) go(0);
+  timer=setInterval(()=>{
+    if(idx<historyData.length-1) go(idx+1); else stop();
+  },3500);
+}
+
+slider.oninput=e=>{stop();go(+e.target.value)};
+playBtn.onclick=()=>timer?stop():play();
+$('prev').onclick=()=>{stop();go(Math.max(0,idx-1))};
+$('next').onclick=()=>{stop();go(Math.min(historyData.length-1,idx+1))};
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight')$('next').click();
+  if(e.key==='ArrowLeft')$('prev').click();
+  if(e.key===' '){e.preventDefault();playBtn.click()}
+});
+
+go(0);
+</script>
+</body>
+</html>
